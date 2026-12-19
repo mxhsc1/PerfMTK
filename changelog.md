@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Increased Touch Response / Max Touch Response**: replace the Gaming Mode & 480Hz toggle and the THP Smooth toggle. New `perfmtk-ext.sh` service writes the touchfeature HAL modes 0-7 and the 480Hz IC rate (Increased) or switch 10002 (Max) for the foreground app / active profile reported by `perfmtkd`, and writes them again when they change. New keys: `INCREASED_TOUCH`, `MAX_TOUCH` (profiles), `inctouch=on`, `maxtouch=on` (app profiles).
+- **Network tweaks**: `NETWORK_TWEAKS` in `config/ext.conf` applies a low-latency sysctl preset in games and restores the previous values afterwards.
+
 ## v17.3
 
 - **PowerHook Overlay (Android 14+ AIDL)**: Real-time MediaTek PowerHAL interception that prevents OEM frequency caps, thermal FPS throttling, and unwanted background interference during gaming (automatically skipped on legacy HIDL / Android 13 and older).

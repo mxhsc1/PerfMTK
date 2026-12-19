@@ -23,9 +23,12 @@ With sub-millisecond profile transitions, an event-driven `epoll` reactor (< 3.0
   * Event-driven `epoll` reactor running on only 2 threads with < 3.0 MB RSS and 0.0% idle CPU overhead.
   * In-memory configuration caching for sub-millisecond hardware switching latency.
   * 4-tier foreground app detection: LSPosed hook (`PerfMTK-Hook`), Netlink Process Connector (`cn_proc`), kernel `cgroup.procs` inotify, and adaptive debounced fallback.
-* **Hardware Touch & Digitizer Booster**:
-  * Native kernel-level touch sampling rate unlock (sustained 480Hz/500Hz) via direct digitizer `ioctl` (`/dev/xiaomi-touch`, `/proc/touchpanel`, `/sys/class/touch/touch_dev`, Samsung TSP).
-  * Host-side `THP Smooth` filter integration to eliminate gesture jitter.
+* **Touch Response** (`perfmtk-ext.sh`, driven by the foreground app and profile reported by `perfmtkd`):
+  * **Increased Touch Response**: touchfeature HAL modes 0-7 plus the touch IC report rate (480Hz). Per profile (`[TOUCH] INCREASED_TOUCH=true`) or per app (`inctouch=on`).
+  * **Max Touch Response**: Xiaomi touchfeature switch 10002 (Game Turbo touch path). Per profile (`[TOUCH] MAX_TOUCH=true`) or per app (`maxtouch=on`).
+  * Written values are read back every few seconds and written again if something else changed them. Baseline is restored when the app or profile is gone.
+  * The old `GAME_MODE`/`THP_SMOOTH` keys and `touch=game` are still understood (`touch=game` counts as `inctouch=on`).
+* **Network tweaks**: `NETWORK_TWEAKS=on` in `config/ext.conf` (PerfMTK Manager: Settings > Networking) applies a low-latency sysctl preset while a game is in front (performance profile or an app with a touch response directive) and restores the previous values afterwards.
   * Touch input IRQs and dispatchers kept unpinned to Little cores, preventing frame preemption on Big cores and ensuring rock-solid **120 FPS** in AAA games (PUBG Mobile, Wuthering Waves, Genshin Impact).
 * **Smart Fast Charge Bypass & Battery Care**:
   * Dedicated gaming thermal bypass: charges at full speed without thermal throttle, keeping battery cells cool (31°C - 36°C even under sustained 120 FPS gaming loads).
@@ -94,10 +97,10 @@ DEFAULT_PROFILE=balanced
 SCREEN_OFF_PROFILE=powersave
 APP_DEBOUNCE_MS=2000
 
-# High-performance games with touch acceleration and thermal bypass
-com.tencent.ig=performance;thermal=off;touch=game
-com.kurogame.wutheringwaves.global=performance;thermal=off;touch=game
-com.miHoYo.GenshinImpact=performance;thermal=off;touch=game
+# High-performance games with touch response and thermal bypass (maxtouch=on adds Max Touch Response)
+com.tencent.ig=performance;thermal=off;inctouch=on
+com.kurogame.wutheringwaves.global=performance;thermal=off;inctouch=on
+com.miHoYo.GenshinImpact=performance;thermal=off;inctouch=on
 
 # Daily and media apps
 com.whatsapp=balanced

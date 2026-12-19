@@ -1,5 +1,10 @@
 #!/system/bin/sh
 
+# Terminate the touch/network extras service first (it writes the touch baseline and the original
+# network values back when it gets SIGTERM), then the daemon
+pkill -f perfmtk-ext.sh 2>/dev/null
+sleep 1
+
 # Terminate running PerfMTK Daemon
 killall perfmtkd 2>/dev/null
 pkill -9 perfmtkd 2>/dev/null

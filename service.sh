@@ -113,6 +113,11 @@ if [ -n "$DAEMON_BIN" ]; then
   "$DAEMON_BIN" >/dev/null 2>&1 &
 fi
 
+# Touch response + network tweaks service (reads the foreground app / profile from perfmtkd telemetry)
+if [ -f "$MODDIR/perfmtk-ext.sh" ]; then
+  sh "$MODDIR/perfmtk-ext.sh" >/dev/null 2>&1 &
+fi
+
 # Apply persisted thermal state via IPC if explicitly disabled
 thermal_state=$(getprop sys.perfmtk.thermal_state)
 if [ "$thermal_state" = "disabled" ]; then
