@@ -31,6 +31,12 @@ for prop in \
 done
 rm -rf /data/adb/perfmtk_backup 2>/dev/null
 
+# Restore the stock boost config (the mount is also gone after the next reboot)
+if [ -f "${0%/*}/boostcfg-setup.sh" ]; then
+  sh "${0%/*}/boostcfg-setup.sh" umount 2>/dev/null || true
+fi
+rm -rf /dev/.perfmtk_boost 2>/dev/null
+
 # Clean up PerfMTK PowerHAL overlay and shared gate
 if grep -q " /vendor/bin/hw overlay " /proc/mounts 2>/dev/null; then
   umount /vendor/bin/hw 2>/dev/null || umount -l /vendor/bin/hw 2>/dev/null || true

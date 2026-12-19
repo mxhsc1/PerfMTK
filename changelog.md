@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Increased Touch Response / Max Touch Response**: replace the Gaming Mode & 480Hz toggle and the THP Smooth toggle. New `perfmtk-ext.sh` service writes the touchfeature HAL modes 0-7 and the 480Hz IC rate (Increased) or switch 10002 (Max) for the foreground app / active profile reported by `perfmtkd`, and writes them again when they change. New keys: `INCREASED_TOUCH`, `MAX_TOUCH` (profiles), `inctouch=on`, `maxtouch=on` (app profiles).
+- **Boost config**: `thermalbreakboostconfig.xml` (boost frequency ceilings at hardware max, tuned for the POCO X6 Pro) is now mounted over `/vendor/etc/thermalbreakboostconfig.xml` at boot by `boostcfg-setup.sh`, the same way the PowerHook overlay is mounted. `BOOST_XML=off` in `config/ext.conf` disables it. HyperEnhanced is no longer needed; the installer tells you to uninstall it. `ro.surface_flinger.enable_frame_rate_override=true` was added to `system.prop`.
 - **Network tweaks**: `NETWORK_TWEAKS` in `config/ext.conf` applies a low-latency sysctl preset in games and restores the previous values afterwards.
 
 ## v17.3

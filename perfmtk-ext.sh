@@ -114,6 +114,8 @@ ensure_ext_conf() {
 # PerfMTK extras (perfmtk-ext.sh). NETWORK_TWEAKS is switched by PerfMTK Manager (Settings > Networking).
 # Everything else is optional; the values below are the built-in defaults for a POCO X6 Pro.
 NETWORK_TWEAKS=off
+# BOOST_XML=off stops thermalbreakboostconfig.xml from being mounted at boot (boostcfg-setup.sh)
+#BOOST_XML=on
 #TOUCH_VERIFY_SEC=3
 #INC_TOUCH_MODES="0:1 1:1 2:4 3:2 4:2 5:2 6:1 7:2"
 #INC_TOUCH_DEFAULTS="0:0 1:0 2:3 3:2 4:2 5:2 6:1 7:2"

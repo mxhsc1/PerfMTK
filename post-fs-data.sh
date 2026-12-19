@@ -55,3 +55,8 @@ write /proc/sys/net/core/netdev_max_backlog 5000
 if [ -f "$MODDIR/powerhook-setup.sh" ]; then
   sh "$MODDIR/powerhook-setup.sh" mount 2>/dev/null || true
 fi
+
+# Boost config (thermalbreakboostconfig.xml) mounted over the stock file in /vendor/etc
+if [ -f "$MODDIR/boostcfg-setup.sh" ]; then
+  sh "$MODDIR/boostcfg-setup.sh" mount 2>/dev/null || true
+fi

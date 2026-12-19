@@ -521,6 +521,10 @@ MODDIR=${0%/*}
 if [ -f "$MODDIR/powerhook-setup.sh" ]; then
   sh "$MODDIR/powerhook-setup.sh" mount 2>/dev/null || true
 fi
+
+if [ -f "$MODDIR/boostcfg-setup.sh" ]; then
+  sh "$MODDIR/boostcfg-setup.sh" mount 2>/dev/null || true
+fi
 EOF
   fi
 
@@ -560,6 +564,15 @@ EOF
 exec "${0%/*}/perfmtk" thermal "$@"
 EOF
 
+  # Boost config is mounted at boot by boostcfg-setup.sh (nothing to do when the file is missing)
+  if [ ! -f "$MODPATH/thermalbreakboostconfig.xml" ]; then
+    rm -f "$MODPATH/boostcfg-setup.sh"
+  else
+    log_info \
+      "Configuración de boost (thermalbreakboostconfig.xml) lista; se monta al iniciar." \
+      "Boost config (thermalbreakboostconfig.xml) ready; it is mounted at boot."
+  fi
+
   # Ensure config folder structure
   mkdir -p "$MODPATH/config"
   if [ -f "$MODPATH/app_profiles.conf" ]; then
@@ -589,6 +602,8 @@ EOF
   set_perm_recursive "$MODPATH/system/bin" 0 2000 0755 0755
   
   [ -f "$MODPATH/powerhook-setup.sh" ] && set_perm "$MODPATH/powerhook-setup.sh" 0 2000 0755
+  [ -f "$MODPATH/boostcfg-setup.sh" ] && set_perm "$MODPATH/boostcfg-setup.sh" 0 2000 0755
+  [ -f "$MODPATH/perfmtk-ext.sh" ] && set_perm "$MODPATH/perfmtk-ext.sh" 0 2000 0755
   [ -f "$MODPATH/perfmtk_powerwrap" ] && set_perm "$MODPATH/perfmtk_powerwrap" 0 2000 0755
   if [ -f "$MODPATH/perfmtkd" ] && [ ! -L "$MODPATH/perfmtkd" ]; then
     set_perm "$MODPATH/perfmtkd" 0 2000 0755
@@ -599,6 +614,19 @@ EOF
     if [ -d "$bin_dir" ]; then
       ln -sf "/data/adb/modules/perfmtk/system/bin/perfmtk" "$bin_dir/perfmtk" 2>/dev/null || true
       ln -sf "/data/adb/modules/perfmtk/system/bin/thermal_limit" "$bin_dir/thermal_limit" 2>/dev/null || true
+    fi
+  done
+}
+
+# HyperEnhanced (and the older XiaomiUnlock) shipped the boost config, the frame-rate override
+# prop and touch/network tweaks. PerfMTK now covers all of that, so running both only duplicates it.
+notice_legacy_modules() {
+  local m
+  for m in HyperEnhanced hyperenhanced XiaomiUnlock xiaomiunlock; do
+    if [ -d "/data/adb/modules/$m" ]; then
+      log_info \
+        "El módulo $m ya no es necesario: PerfMTK incluye su configuración de boost, touch y red. Desinstálalo." \
+        "The $m module is no longer needed: PerfMTK now includes its boost config, touch and network tweaks. Uninstall it."
     fi
   done
 }
@@ -633,6 +661,7 @@ log_info \
 
 sleep 1
 
+notice_legacy_modules
 install_module
 restore_config
 
